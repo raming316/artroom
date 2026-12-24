@@ -1,0 +1,5 @@
+# 인물표 — 한 줄에 한 사람:  코드 | 이름 | f/m | 팀 | 외모 | 옷 | 부정(선택)
+# 코드는 영문 소문자·숫자·_ (2~24자). 외모·옷은 단부루 태그, 강조는 1.3::태그:: 꼴.
+# 부정을 비우면 성별 기본 부정이 들어간다. 화면의 「＋」(새 작품) 칸에 그대로 붙여 넣거나, 새작품.py 에 파일로 준다.
+hana | 하나 | f | 주역 | 1.4::long hair::, black hair, straight hair, blunt bangs, 1.3::brown eyes::, slender, medium breasts, fair skin | white blouse, long sleeves, navy pleated skirt, black ribbon, loafers | 1.5::short hair::
+jun | 준 | m | 주역 | male focus, 1.3::short hair::, dark brown hair, messy hair, 1.3::grey eyes::, sharp eyes, tall, lean build | black turtleneck, long coat, dark trousers, leather boots | 1.5::long hair::
