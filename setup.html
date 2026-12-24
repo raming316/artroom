@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>그림공방 설정</title>
+<style>
+:root{--bg:#14151c;--panel:#1c1e28;--line:#2d3040;--ink:#e8e6df;--dim:#9a9890;--gold:#d8b46a;--ok:#7fcf8a;--bad:#e06c6c;--warn:#e8a84a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 "Pretendard","Malgun Gothic",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 18px 60px}
+h1{color:var(--gold);letter-spacing:.1em;font-size:22px;margin:0 0 4px} h1 small{color:var(--dim);font-size:13px;letter-spacing:0;margin-left:10px}
+p.lead{color:var(--dim);margin:0 0 22px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:14px}
+.card h3{margin:0 0 6px;font-size:15px;font-weight:600} .card h3 span{color:var(--dim);font-weight:400;font-size:12.5px;margin-left:8px}
+.card p{margin:0 0 8px;color:var(--dim);font-size:12.5px}
+input,button{font:inherit;color:inherit}
+input{width:100%;background:#0f1016;border:1px solid var(--line);border-radius:6px;padding:7px 10px;color:var(--ink)}
+input:focus{outline:none;border-color:var(--gold)}
+.st{font-size:12.5px;margin-top:5px;min-height:18px} .st.ok{color:var(--ok)} .st.bad{color:var(--bad)} .st.warn{color:var(--warn)}
+button{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 16px;cursor:pointer}
+button:hover{border-color:var(--gold)} button.pri{background:#3a2f17;border-color:var(--gold);color:#f0d79a} button:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}
+label.chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:13.5px}
+details{margin-top:6px} summary{cursor:pointer;color:var(--dim);font-size:12.5px}
+code{background:#0f1016;padding:1px 6px;border-radius:4px;font-size:12px}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#262938;border:1px solid var(--gold);padding:8px 16px;border-radius:8px;display:none}
+.small{font-size:12.5px;color:var(--dim)}
+</style>
+</head>
+<body>
+<main>
+  <h1>그림공방 <small>첫 설정 · 이 컴퓨터의 폴더를 알려 주세요</small></h1>
+  <p class="lead">여기서 저장한 내용은 <code id="cfgPath">config.json</code> 에 들어가요. 나중에 <code>/setup</code> 을 열면 다시 바꿀 수 있어요.</p>
+
+  <div class="card">
+    <h3>작품 자료 폴더 <span>필수 · data_root</span></h3>
+    <p>작품마다 폴더가 하나씩 생겨요(후보 그림 · 고른 그림 · 검열 결과 · 내보내기). 그림이 많이 쌓이니 여유 있는 드라이브로. 없는 폴더면 저장할 때 만들어요.</p>
+    <input id="data_root" placeholder="예: D:\artroom">
+    <div class="st" id="st_data_root"></div>
+  </div>
+
+  <div class="card">
+    <h3>ComfyUI 포터블 폴더 <span>필수 · comfy_dir</span></h3>
+    <p>압축을 푼 <code>ComfyUI_windows_portable</code> 폴더 — 안에 <code>python_embeded\</code> 와 <code>ComfyUI\</code> 가 있는 곳이에요. 아직 없으면 <code>comfy_install.bat</code> 를 먼저 돌리세요.</p>
+    <input id="comfy_dir" placeholder="예: D:\ComfyUI_windows_portable">
+    <div class="st" id="st_comfy_dir"></div>
+  </div>
+
+  <div class="card">
+    <h3>모델 폴더 <span>models_dir · 비우면 ComfyUI\models</span></h3>
+    <p>이 안에 <code>diffusion_models\</code>(Anima Turbo · base) · <code>text_encoders\</code>(Qwen3) · <code>vae\</code> · <code>loras\</code>(SnapRef 어댑터 · 각자의 그림체 LoRA) 가 있어야 해요. <code>comfy_install.bat</code>(안의 fetch_models.py)가 이 자리에 받아요. Comfy 폴더 밖이면 저장할 때 <code>extra_model_paths.yaml</code> 에 알려 줘요.</p>
+    <input id="models_dir" placeholder="비우면 {ComfyUI 폴더}\ComfyUI\models">
+    <div class="st" id="st_models_dir"></div>
+  </div>
+
+  <div class="card">
+    <h3>검열 모델 2개 <span>censor_models · 비우면 {모델 폴더}\censor\</span></h3>
+    <p>성인 그림을 가리는 YOLO 모델 파일. 첫째(<code>nsfw-anime-xl-x1280.pt</code>)는 얼굴 찾기(얼굴 다듬기)에도 써요. 두 줄로 적어요.</p>
+    <input id="censor1" placeholder="비우면 {모델 폴더}\censor\nsfw-anime-xl-x1280.pt" style="margin-bottom:6px">
+    <input id="censor2" placeholder="비우면 {모델 폴더}\censor\ntd11_anime_nsfw_segm_v5-variant1.pt">
+    <div class="st" id="st_censor_models"></div>
+  </div>
+
+  <div class="card">
+    <h3>WD 태거 폴더 <span>tagger_dir · 1차 점검(선택)</span></h3>
+    <p><code>model.onnx</code> 와 <code>selected_tags.csv</code> 가 든 폴더. 눈 색 · 머리 · 눈 감음이 어긋난 그림을 기계가 먼저 골라 주는 기능이에요. 없어도 다른 기능은 다 돼요.</p>
+    <input id="tagger_dir" placeholder="비우면 {모델 폴더}\wd14\wd-eva02-large-tagger-v3">
+    <div class="st" id="st_tagger_dir"></div>
+  </div>
+
+  <div class="card">
+    <h3>백업 폴더 <span>backup_dir</span></h3>
+    <p>고른 그림 · 설정 · 검열 결과만 한 시간마다 복사해요(후보 전체는 아니에요). 다른 드라이브나 OneDrive 같은 동기화 폴더를 권해요.</p>
+    <input id="backup_dir" placeholder="비우면 {자료 폴더}\_backup">
+    <div class="st" id="st_backup_dir"></div>
+  </div>
+
+  <div class="card">
+    <h3>폰에서 보기 <span>allow_nets · port</span></h3>
+    <p>서버는 이 컴퓨터(127.0.0.1)와 아래 대역에서 온 요청만 받아요. 기본은 Tailscale(<code>100.64.0.0/10</code>) — 폰에 Tailscale 앱을 깔고 같은 계정으로 로그인하면 밖에서도 <code>http://&lt;이 PC 의 Tailscale 주소&gt;:포트/m</code> 으로 열려요. 집 와이파이에서만 쓰려면 <code>192.168.0.0/16</code> 을 쉼표로 더하세요.</p>
+    <input id="allow_nets" placeholder="100.64.0.0/10">
+    <div class="st" id="st_allow_nets"></div>
+    <div class="row" style="margin-top:8px"><span class="small">포트</span><input id="port" style="width:100px" placeholder="8200"><span class="small" id="netInfo"></span></div>
+    <div class="st" id="st_port"></div>
+  </div>
+
+  <div class="card">
+    <h3>그림체 LoRA <span>lora · 선택</span></h3>
+    <p>새 작품의 기본 그림체 LoRA 파일 이름(<code>loras\</code> 안). 비우면 LoRA 없이 Anima 모델 그대로 뽑아요. 작품마다 설정 창에서 바꿀 수 있고, 발동어도 거기서 적어요.</p>
+    <input id="lora" placeholder="비우면 없음 · 예: my_style.safetensors">
+  </div>
+
+  <div class="row">
+    <button id="bCheck">확인</button>
+    <button id="bSave" class="pri">저장하고 시작</button>
+    <label class="chk" id="sampleRow"><input type="checkbox" id="sample" checked> 예시 작품(인물 2명 · 번호 6개)으로 시작</label>
+  </div>
+  <p class="small" id="summary" style="margin-top:12px"></p>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const KEYS=['data_root','comfy_dir','models_dir','tagger_dir','backup_dir'];
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',3000)};
+let INFO=null;
+function gather(){
+  const c={};
+  KEYS.forEach(k=>c[k]=$('#'+k).value.trim());
+  c.censor_models=[$('#censor1').value.trim(),$('#censor2').value.trim()].filter(Boolean);
+  c.allow_nets=$('#allow_nets').value.split(',').map(s=>s.trim()).filter(Boolean);
+  c.port=+($('#port').value||8200);
+  c.lora=$('#lora').value.trim();
+  return c;
+}
+function show(r){
+  let ok=0,all=0;
+  for(const k in r){ if(k==='ready')continue; const el=$('#st_'+k); if(!el)continue; all++; const x=r[k];
+    el.className='st '+(x.ok?(x.msg?'warn':'ok'):'bad'); el.textContent=x.ok?(x.msg||'확인됨'):(x.msg||'확인 필요'); if(x.ok)ok++; }
+  $('#summary').textContent=r.ready?`필수 항목이 맞아요 (${ok}/${all} 통과). 모델 파일이 아직 없어도 저장은 되고, 뽑기 때 Comfy 가 없는 파일을 알려 줘요.`:'자료 폴더와 ComfyUI 폴더가 맞아야 저장할 수 있어요.';
+  $('#bSave').disabled=!r.ready;
+}
+async function check(){
+  const r=await fetch('/api/setup/check',{method:'POST',body:JSON.stringify(gather())}).then(r=>r.json());
+  show(r); return r;
+}
+async function init(){
+  INFO=await fetch('/api/setup').then(r=>r.json());
+  $('#cfgPath').textContent=INFO.path;
+  const c=INFO.config||{};
+  KEYS.forEach(k=>$('#'+k).value=c[k]||'');
+  if(c.censor_models&&c.censor_models.length){$('#censor1').value=c.censor_models[0]||'';$('#censor2').value=c.censor_models[1]||''}
+  $('#allow_nets').value=(c.allow_nets||['100.64.0.0/10']).join(', ');
+  $('#port').value=c.port||8200; $('#lora').value=c.lora||'';
+  $('#netInfo').textContent=(INFO.tailscale?`이 PC 의 Tailscale 주소 ${INFO.tailscale}`:'Tailscale 이 아직 없어요')+(INFO.lan&&INFO.lan.length?` · 집 안 주소 ${INFO.lan.join(', ')}`:'');
+  if(!INFO.sample) $('#sampleRow').style.display='none';
+  if(INFO.exists && INFO.projects && INFO.projects.includes('sample')) $('#sample').checked=false;
+  if(INFO.exists) check();
+}
+$('#bCheck').onclick=check;
+$('#bSave').onclick=async()=>{
+  const r=await fetch('/api/setup/save',{method:'POST',body:JSON.stringify({config:gather(),sample:$('#sample').checked})}).then(r=>r.json());
+  if(r.error){ if(r.check)show(r.check); return toast(r.error) }
+  if(r.restart){ toast('저장했어요. 포트를 바꿨으니 그림공방을 껐다 다시 켜 주세요.'); return }
+  toast('저장했어요. 본 화면으로 가요…'); setTimeout(()=>location.href='/',900);
+};
+init();
+</script>
+</body>
+</html>

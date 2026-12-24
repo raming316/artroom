@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>그림공방</title>
+<style>
+:root{--bg:#14151c;--panel:#1c1e28;--line:#2d3040;--ink:#e8e6df;--dim:#9a9890;--gold:#d8b46a;--ok:#7fcf8a;--bad:#e06c6c;--warn:#e8a84a;--blue:#6fa8dc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 "Pretendard","Malgun Gothic",system-ui,sans-serif}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--gold)} button.pri{background:#3a2f17;border-color:var(--gold);color:#f0d79a} button.on{background:#262938;border-color:var(--gold)}
+button:disabled{opacity:.4;cursor:default}
+input,select,textarea{background:#0f1016;border:1px solid var(--line);border-radius:6px;padding:5px 8px;color:var(--ink)}
+textarea{width:100%;min-height:64px;font-size:12.5px;line-height:1.5}
+.top{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.top b{color:var(--gold);font-size:17px;letter-spacing:.1em;margin-right:6px}
+.q{margin-left:auto;font-size:12.5px;color:var(--dim);display:flex;gap:10px;flex-wrap:wrap} .q i{font-style:normal;color:var(--ink)}
+.q .on{color:var(--ok)} .q .off{color:var(--bad)} .q .job{color:var(--warn)}
+main{display:grid;grid-template-columns:230px 1fr;gap:0;height:calc(100vh - 53px)}
+.side{border-right:1px solid var(--line);overflow:auto;padding:8px}
+.side h4{margin:10px 6px 4px;font-size:11px;letter-spacing:.2em;color:var(--dim)}
+.pp{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:5px 8px;border:0;background:none;border-radius:6px}
+.pp:hover,.pp.on{background:#262938} .pp.on{outline:1px solid var(--gold)}
+.pp .bar{flex:1;height:6px;background:#0f1016;border-radius:3px;overflow:hidden;display:flex} .pp .bar i{display:block;height:100%} .pp .bar .g{background:var(--ok)} .pp .bar .y{background:var(--gold)}
+.pp small{color:var(--dim);min-width:46px;text-align:right}
+.body{overflow:auto;padding:14px 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.cell{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;cursor:pointer;position:relative}
+.cell:hover{border-color:var(--gold)} .cell img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#0f1016}
+.cell .no{aspect-ratio:1;display:flex;align-items:center;justify-content:center;color:#3c3f52;font-size:30px}
+.cell .cap{display:flex;justify-content:space-between;padding:4px 8px;font-size:12px}
+.cell .cap span{color:var(--dim)} .cell.skip{opacity:.35}
+.cell .st{position:absolute;top:6px;right:6px;font-size:11px;padding:1px 6px;border-radius:10px;background:#000a}
+.cell .st.p{background:#1f4d2a;color:var(--ok)} .cell .st.m{background:#4d3a1f;color:#f0d79a} .cell .st.a{background:#5a3a12;color:var(--warn)} .cell .st.s{background:#4d1f1f;color:var(--bad)}
+.cell .st2{position:absolute;top:6px;left:6px;font-size:11px;padding:1px 6px;border-radius:10px;background:#000a;max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cell .st2.f{background:#7a2a2a;color:#ffd0d0} .cell .st2.k{background:#5a3a12;color:var(--warn)} .cell .st2.ok{background:#1f3d2a;color:#8fcf9a;opacity:.7}
+.cell.flag{border-color:var(--bad)}
+.sec{margin:18px 0 8px;font-size:12px;letter-spacing:.2em;color:var(--dim);display:flex;gap:10px;align-items:center}
+.sec button{padding:2px 8px;font-size:12px}
+.modal{position:fixed;inset:0;background:#000b;display:none;align-items:flex-start;justify-content:center;padding:3vh 2vw;overflow:auto;z-index:9}
+.modal.on{display:flex}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:12px;width:min(1300px,96vw);padding:16px 18px}
+.sheet h3{margin:0 0 10px;font-weight:600} .sheet h3 small{color:var(--dim);font-weight:400;margin-left:10px}
+.cands{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.cand{position:relative;border:2px solid transparent;border-radius:8px;overflow:hidden;background:#0f1016}
+.cand.pick{border-color:var(--ok)} .cand img{display:block;width:100%;aspect-ratio:1;object-fit:contain}
+.cand .ops{display:flex;gap:5px;padding:6px;font-size:12px;flex-wrap:wrap} .cand .ops button{padding:3px 8px;font-size:12px;white-space:nowrap}
+.cand .ops span{color:var(--dim);flex-basis:100%;font-size:11.5px;line-height:1.3}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.row label{color:var(--dim);font-size:12.5px}
+.row input[type=number]{width:70px} .row input[type=range]{width:120px}
+details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px 12px} summary{cursor:pointer;color:var(--dim)}
+.log{font-size:12px;color:var(--dim);max-height:120px;overflow:auto;white-space:pre-wrap}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#262938;border:1px solid var(--gold);padding:8px 16px;border-radius:8px;display:none;z-index:30}
+.big{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:20;cursor:zoom-out}
+.big.on{display:flex} .big img{max-width:96vw;max-height:96vh}
+/* 진행판 */
+.board{border-collapse:separate;border-spacing:2px;font-size:11px}
+.board th{position:sticky;top:0;background:var(--panel);color:var(--dim);font-weight:400;padding:2px 3px;cursor:pointer;z-index:2}
+.board th.rh{left:0;text-align:left;white-space:nowrap;z-index:3;min-width:70px}
+.board td{width:16px;height:16px;border-radius:3px;background:#22242e;cursor:pointer}
+.board td.c1{background:#5a4a1f} .board td.c2{background:#2e6b3a} .board td.c3{background:#8a5a18} .board td.c4{background:#7a2a2a} .board td.x{background:transparent;cursor:default}
+.board td.e{box-shadow:inset 0 0 0 2px #6fa8dc} .board td:hover{outline:1px solid var(--gold)}
+.board td.f{box-shadow:inset 0 0 0 2px var(--bad)} .board td.k{box-shadow:inset 0 0 0 2px var(--warn)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--dim);margin:6px 0 10px;align-items:center} .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+/* 검열 */
+.cz{display:grid;grid-template-columns:1fr 290px;gap:14px}
+.cz .wrap{position:relative;background:#0f1016;border-radius:8px;overflow:hidden;user-select:none}
+.cz canvas{display:block;width:100%;height:auto;cursor:crosshair}
+.cz .dets{font-size:12.5px;max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:6px}
+.cz .dets label{display:flex;gap:6px;align-items:center;padding:2px 4px;border-radius:4px} .cz .dets label:hover{background:#262938}
+.cz .dets .m0{color:var(--blue)} .cz .dets .m1{color:#c9a0dc}
+.tools button.on{background:#3a2f17;border-color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="top">
+  <b>그림공방</b>
+  <select id="proj"></select><button id="bNew" title="새 작품 만들기">＋</button>
+  <button id="bBoard">진행판</button><button id="bFree" title="작품과 상관없이 태그로 뽑아 보기">자유 뽑기</button>
+  <button id="bAll" class="pri">빈 번호 전부 뽑기</button>
+  <button id="bPerson">이 인물 빈 번호 뽑기</button>
+  <label style="color:var(--dim);font-size:12px">장수 <input id="nCount" type="number" min="1" max="8" value="1" style="width:50px"></label>
+  <button id="bPause">잠깐 멈춤</button>
+  <button id="bClear">줄 비우기</button>
+  <button id="bCensorAll">검열 전부</button>
+  <button id="bExport">내보내기</button>
+  <button id="bSet">설정</button>
+  <span class="q">Comfy <i id="comfy" class="off">꺼짐</i> · 줄 <i id="qn">0</i> · 지금 <i id="cur">-</i> · 오늘 <i id="done">0</i>장 <i id="job" class="job"></i></span>
+</div>
+<main>
+  <nav class="side" id="side"></nav>
+  <section class="body" id="body"></section>
+</main>
+
+<div class="modal" id="mCand"><div class="sheet">
+  <h3 id="candTitle"></h3>
+  <div class="row"><button id="bMore" class="pri">한 장 더 뽑기</button><button id="bMore3">세 장 더</button><label title="켜면 「한 장 더 · 세 장 더 · 비슷하게」를 보조 모델(base · 느리지만 변주가 넓음)로 뽑아요"><input type="checkbox" id="cAlt"> 보조 모델로</label><button id="bUnpick">고른 것 풀기</button><button id="bFlag" title="이 번호를 「다시 뽑을 것」으로 표시해요. 새 후보가 들어오면 표시가 풀려요">다시 표시</button><button id="bCensor">검열</button><button id="bPrompt">프롬프트 보기</button><button onclick="close_('mCand')" style="margin-left:auto">닫기</button></div>
+  <p id="candChk" style="margin:0 0 8px;font-size:12.5px;color:var(--warn)"></p>
+  <div class="cands" id="cands"></div>
+  <details id="dPrompt" hidden><summary>프롬프트</summary><pre id="prompt" style="white-space:pre-wrap;font-size:12px"></pre></details>
+</div></div>
+
+<div class="modal" id="mCz"><div class="sheet">
+  <h3 id="czTitle"></h3>
+  <div class="cz">
+    <div><div class="wrap"><canvas id="czC"></canvas></div></div>
+    <div>
+      <div class="row tools"><button id="tView" class="on">보기</button><button id="tAdd">더 가리기 붓</button><button id="tErase">지우는 붓</button><label>굵기</label><input id="tSize" type="range" min="8" max="120" value="36"></div>
+      <div class="row"><label>넓히기</label><input id="czDil" type="number" min="0" max="60"><label>둥글리기</label><input id="czRnd" type="number" min="0" max="40"><button id="czApply">적용</button></div>
+      <div class="dets" id="czDets"></div>
+      <div class="row"><button id="czRedo">다시 찾기</button><button id="czClear">손 고침 지우기</button><label><input id="czShow" type="checkbox" checked> 가림 겹쳐 보기</label></div>
+      <div class="row"><button id="czOk" class="pri">확인 완료</button><button id="czPrev">◀ 이전</button><button id="czNext">다음 ▶</button><button onclick="close_('mCz')" style="margin-left:auto">닫기</button></div>
+      <p id="czInfo" style="color:var(--dim);font-size:12px"></p>
+    </div>
+  </div>
+</div></div>
+
+<div class="modal" id="mSet"><div class="sheet" style="width:min(820px,96vw)">
+  <h3>설정 <small>바꾸면 다음 장부터 적용돼요</small></h3>
+  <div class="row"><label>그림체 LoRA</label><select id="sLora"></select><label>세기</label><input id="sLoraW" type="number" step="0.05" min="0" max="2"></div>
+  <div class="row"><label>기본 모델</label><select id="sModel"></select><label>단계</label><input id="sSteps" type="number" min="4" max="60"><label>CFG</label><input id="sCfg" type="number" step="0.1" min="1" max="10"><label>크기</label><input id="sSize" type="number" step="64" min="512" max="1536"><label>샘플러</label><select id="sSampler"><option>euler_ancestral</option><option>euler</option><option>er_sde</option><option>dpmpp_2m_sde_gpu</option></select></div>
+  <div class="row"><label title="「한 장 더」의 「보조 모델로」, 얼굴 다듬기, 전신 참고 만들기, 그리고 아래 태그가 든 장면에 쓰는 모델">보조 모델</label><select id="sAltModel"></select><label>단계</label><input id="sAltSteps" type="number" min="4" max="60"><label>CFG</label><input id="sAltCfg" type="number" step="0.1" min="1" max="10"><label title="장면 말에 이 태그가 있으면 자동으로 보조 모델로 뽑아요 (쉼표로 여러 개)">보조로 뽑는 장면 태그</label><input id="sAltFor" style="width:220px" placeholder="예: closed eyes, sleeping"></div>
+  <div class="row" style="align-items:flex-start;flex-direction:column"><label>앞에 붙이는 말 (품질 · 발동어)</label><input id="sQuality" style="width:100%"><input id="sTrigger" style="width:100%;margin-top:4px" placeholder="발동어 (@pastelhouse)"></div>
+  <div class="row" style="align-items:flex-start;flex-direction:column"><label>뒤에 붙이는 그림체 말</label><textarea id="sStyle"></textarea></div>
+  <div class="row" style="align-items:flex-start;flex-direction:column"><label>부정 (모든 그림)</label><textarea id="sNeg"></textarea></div>
+  <div class="row"><label>검열 넓히기</label><input id="sDil" type="number" min="0" max="60"><label>둥글리기</label><input id="sRnd" type="number" min="0" max="40"><label>문턱 (낮을수록 많이 찾음)</label><input id="sThr" type="number" step="0.05" min="0.05" max="0.9"></div>
+  <div class="row"><label>비슷하게 (바꾸는 정도)</label><input id="sVary" type="number" step="0.05" min="0.1" max="0.9"><label>얼굴 다듬기 (바꾸는 정도)</label><input id="sFace" type="number" step="0.05" min="0.1" max="0.9"><label>백업 폴더</label><input id="sBackup" style="width:280px" placeholder="비우면 config.json 의 backup_dir"></div>
+  <div class="row"><label>참고 어댑터</label><select id="sRefAd"></select><label>모드</label><select id="sRefMode"><option value="char">char (인물만)</option><option value="cs">cs (인물+그림체)</option></select><label>기본 세기</label><input id="sRefW" type="number" step="0.1" min="-1" max="2"><label>참고 켜지면 빼는 그림체 말</label><input id="sRefDrop" style="width:200px"></div>
+  <div class="row"><button id="bSaveSet" class="pri">저장</button><button id="bComfy">Comfy 켜기</button><button id="bRescan">폴더 다시 읽기</button><button id="bBackup">지금 백업</button><a href="/setup" style="color:var(--dim);font-size:12px">폴더 · 포트 · 폰 접속 설정</a><span id="backupInfo" style="color:var(--dim);font-size:12px"></span><button onclick="close_('mSet')" style="margin-left:auto">닫기</button></div>
+  <details><summary>최근 기록</summary><div class="log" id="log"></div></details>
+</div></div>
+
+<div class="modal" id="mNew"><div class="sheet" style="width:min(900px,96vw)">
+  <h3>새 작품 만들기</h3>
+  <div class="row"><label>작품 코드</label><input id="nId" placeholder="영문 소문자 (예: mywork)" style="width:180px"><label>이름</label><input id="nName" placeholder="한글 이름" style="width:200px"><label>장면 · 설정 복사</label><select id="nFrom"></select><span style="color:var(--dim);font-size:12px">(작품이 없으면 예시 작품의 장면표로)</span></div>
+  <div class="row" style="align-items:flex-start;flex-direction:column"><label>인물 (한 줄에 한 사람: 코드 | 이름 | f/m | 팀 | 외모 | 옷 | 부정(선택))</label>
+    <textarea id="nPeople" style="min-height:220px;font-family:monospace;font-size:12px" placeholder="arin | 아린 | f | 주역 | 1.5::long hair::, black hair, brown eyes, slender, medium breasts | white blouse, long skirt, leather belt |
+# 외모·옷은 지금 그림공방 문법 그대로 (1.3::강조:: 등). 부정은 비우면 기본 부정이 들어가요."></textarea></div>
+  <div class="row"><span style="color:var(--dim);font-size:12px">만들고 나면 인물 창에서 「전신 참고 만들기」로 기준 그림부터 뽑아요. 장면 번호 체계는 복사 원본과 같아요.</span><button id="bNewGo" class="pri" style="margin-left:auto">만들기</button><button onclick="close_('mNew')">닫기</button></div>
+</div></div>
+
+<div class="modal" id="mPerson"><div class="sheet" style="width:min(820px,96vw)">
+  <h3 id="personTitle"></h3>
+  <div class="row" style="align-items:flex-start;gap:14px">
+    <div style="flex:0 0 150px;text-align:center"><img id="pRefImg" alt="" style="width:150px;height:225px;object-fit:cover;background:#eee;border-radius:8px;cursor:zoom-in"><div id="pRefInfo" style="color:var(--dim);font-size:12px;margin-top:4px"></div></div>
+    <div style="flex:1">
+      <div class="row"><label><input id="pRefOn" type="checkbox"> 참고 그림 쓰기</label><label>세기</label><input id="pRefW" type="number" step="0.1" min="-1" max="2" style="width:70px"><span style="color:var(--dim);font-size:12px">다른 그림체의 그림이면 0.7, 이 도구로 뽑은 그림이면 0.4쯤</span></div>
+      <div class="row"><button id="bRefMake">전신 참고 만들기 (3장)</button><label class="btn" style="cursor:pointer"><input id="pRefFile" type="file" accept="image/*" hidden>파일 올리기</label><span style="color:var(--dim);font-size:12px">참고가 있으면 외모·옷은 참고에서 읽고, 프롬프트엔 장면만 들어가요</span></div>
+      <details><summary style="font-size:12px;color:var(--dim)">참고 설명문 (자동)</summary><pre id="pRefCap" style="white-space:pre-wrap;font-size:11px;color:var(--dim);margin:4px 0"></pre></details>
+      <div id="pRefCands" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"></div>
+    </div>
+  </div>
+  <div class="row" style="align-items:flex-start;flex-direction:column"><label>외모</label><textarea id="pLooks"></textarea></div>
+  <div class="row" style="align-items:flex-start;flex-direction:column"><label>옷</label><textarea id="pOutfit" style="min-height:40px"></textarea></div>
+  <div class="row" style="align-items:flex-start;flex-direction:column"><label>부정</label><textarea id="pNeg"></textarea></div>
+  <div class="row"><label>인물 LoRA</label><select id="pLora"></select><label>세기</label><input id="pLoraW" type="number" step="0.05" min="0" max="2"><label>발동어</label><input id="pTrig" style="width:140px"></div>
+  <div class="row"><label>학습</label><select id="pSrc"><option value="picks">고른 옷 입은 그림으로</option></select><label>단계</label><input id="pSteps" type="number" value="800" min="200" max="3000" step="100"><button id="bTrain">인물 LoRA 학습 시작</button><span id="pTrainInfo" style="color:var(--dim);font-size:12px">선택 기능 — 선택기능_인물LoRA학습 폴더의 안내를 보고 설치해야 돼요. 보통은 참고 그림으로 충분해요.</span></div>
+  <div class="row"><button id="bSavePerson" class="pri">저장</button><button onclick="close_('mPerson')" style="margin-left:auto">닫기</button></div>
+</div></div>
+
+<div class="big" id="big" onclick="this.classList.remove('on')"><img id="bigImg" alt=""></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s), api=(u,b)=>fetch(u,b?{method:'POST',body:JSON.stringify(b)}:{}).then(r=>r.json());
+let P=null, pid=new URLSearchParams(location.search).get('p')||'', who=null, status={}, open=null, view='person';
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',2600)};
+const close_=id=>$('#'+id).classList.remove('on');
+const name=c=>c==='_free'?'자유':((P.people.find(x=>x.code===c)||{}).name||c);
+function groupOf(s){return s.group==='감정'?'감정':s.group==='상황'?'상황':s.group.startsWith('성인')||s.group.startsWith('특수')?'성인':s.group}
+function cls(x){ if(!x||x.skip) return 'x'; if(x.pick){ if(x.adult){ return x.cen==='ok'?'c2':x.cen==='auto'?'c3':x.cen==='stale'?'c4':'c1' } return 'c2' } return x.n?'c1':'' }
+
+async function load(){
+  P=await api('/api/project?p='+pid);
+  if(P.error){ $('#body').innerHTML=`<p style="color:var(--dim);padding:20px">${P.error}</p><p style="padding:0 20px"><button id="bSampleGo">예시 작품 넣기</button> <button onclick="$('#bNew').click()">새 작품 만들기</button></p>`;
+    $('#bSampleGo').onclick=async()=>{const r=await api('/api/setup/sample',{});toast(r.error||'예시 작품을 넣었어요');pid='sample';load()}; return }
+  pid=P.id; status=P.status;
+  $('#proj').innerHTML=(await api('/api/projects')).map(x=>`<option value="${x.id}" ${x.id===pid?'selected':''}>${x.name}</option>`).join('');
+  if(!who||!P.people.find(x=>x.code===who)) who=P.people[0].code;
+  for(const id of ['sLora','pLora']) $('#'+id).innerHTML='<option value="">없음</option>'+P.loras.map(l=>`<option>${l}</option>`).join('');
+  side(); body();
+}
+function counts(c){const r=status[c]||{};let all=0,have=0,pick=0,ok=0,flag=0,sus=0,chk=0;for(const k in r){const x=r[k];if(x.skip)continue;all++;if(x.n)have++;if(x.pick){pick++;if(!x.adult||x.cen==='ok')ok++}if(x.flag)flag++;if(x.chk){chk++;if(x.chk.length)sus++}}return{all,have,pick,ok,flag,sus,chk}}
+const st2=x=>x.flag?`<span class="st2 f" title="${x.flag.replace(/"/g,'&quot;')}">다시</span>`:x.chk&&x.chk.length?`<span class="st2 k" title="${x.chk.join(' · ').replace(/"/g,'&quot;')}">의심 ${x.chk.join(' · ')}</span>`:x.chk?'<span class="st2 ok" title="1차 점검 통과">점검 ✓</span>':'';
+function side(){
+  const teams={}; P.people.forEach(p=>(teams[p.team]=teams[p.team]||[]).push(p));
+  $('#side').innerHTML=Object.entries(teams).map(([t,ps])=>`<h4>${t}</h4>`+ps.map(p=>{const k=counts(p.code);return `<button class="pp ${p.code===who&&view==='person'?'on':''}" data-c="${p.code}" title="고름 ${k.pick} · 확인 ${k.ok} · 후보 있음 ${k.have} / ${k.all}${k.flag?` · 다시 ${k.flag}`:''}${k.chk?` · 점검 ${k.chk} (의심 ${k.sus})`:''}"><span>${p.name}${(P.refs||{})[p.code]&&P.refs[p.code].has?'':' <span title="참고 그림 없음" style="color:#d33">○</span>'}${k.flag?` <span style="color:var(--bad);font-size:11px" title="다시 뽑을 번호 ${k.flag}">↻${k.flag}</span>`:''}${k.sus?` <span style="color:var(--warn);font-size:11px" title="의심 ${k.sus}">?${k.sus}</span>`:''}</span><span class="bar"><i class="g" style="width:${k.all?100*k.pick/k.all:0}%"></i><i class="y" style="width:${k.all?100*(k.have-k.pick)/k.all:0}%"></i></span><small>${k.pick}/${k.all}</small></button>`}).join('')).join('');
+  $('#side').querySelectorAll('.pp').forEach(b=>b.onclick=()=>{who=b.dataset.c;view='person';side();body()});
+}
+/* 자유 뽑기 */
+const FREE={prompt:'',negative:'',ref:'',count:1,size:'1280x1280',nsfw:false,seed:'',lora:'',loraW:'',alt:false};
+async function freeView(){
+  $('#bBoard').classList.remove('on'); $('#bFree').classList.add('on');
+  const opts=P.people.map(p=>`<option value="${p.code}" ${FREE.ref===p.code?'selected':''}>${p.name}${(P.refs||{})[p.code]&&P.refs[p.code].has?'':' (참고 없음)'}</option>`).join('');
+  const S=P.settings||{}; const lopts=(P.loras||[]).filter(l=>l!==S.refAdapter).map(l=>`<option value="${l}" ${FREE.lora===l?'selected':''}>${l.replace(/\.safetensors$/,'')}${l===S.lora?' (지금 기본)':''}</option>`).join('');
+  $('#body').innerHTML=`<div class="free">
+    <h3 style="margin:0 0 6px">자유 뽑기 <small style="color:var(--dim);font-weight:normal">하우스 그림체 · 품질말 · 발동어 · 부정은 자동으로 깔려요. 태그만 적으면 돼요.</small></h3>
+    <textarea id="fPrompt" placeholder="1girl, solo, silver hair, red eyes, witch hat, night, city street, looking at viewer" style="width:100%;min-height:80px">${FREE.prompt}</textarea>
+    <textarea id="fNeg" placeholder="추가 부정 (선택)" style="width:100%;min-height:36px;margin-top:4px">${FREE.negative}</textarea>
+    <div class="row" style="margin-top:6px"><label>참고 그림</label><select id="fRef"><option value="">없음 (태그만)</option>${opts}</select>
+      <label>장수</label><input id="fCount" type="number" min="1" max="12" value="${FREE.count}" style="width:60px">
+      <label>크기</label><select id="fSize"><option>1280x1280</option><option>1024x1024</option><option>1024x1536</option><option>1536x1024</option><option>1536x1536</option></select>
+      <label><input id="fNsfw" type="checkbox" ${FREE.nsfw?'checked':''}> 성인</label><label>시드</label><input id="fSeed" placeholder="비우면 무작위" style="width:110px" value="${FREE.seed}"></div>
+    <div class="row" style="margin-top:6px"><label title="설정의 하우스 LoRA 대신 다른 LoRA 로 뽑아 봐요. 「없음」이면 LoRA 와 발동어 없이 모델 그대로">LoRA</label><select id="fLora"><option value="">설정대로 (${(S.lora||'없음').replace(/\.safetensors$/,'')} ${S.loraW||''})</option><option value="none" ${FREE.lora==='none'?'selected':''}>없음 (LoRA · 발동어 빼고)</option>${lopts}</select>
+      <label>세기</label><input id="fLoraW" type="number" step="0.1" min="0" max="2" placeholder="${S.loraW||1}" value="${FREE.loraW}" style="width:60px">
+      <label>모델</label><select id="fAlt"><option value="">기본 (${(S.model||'').replace(/anima-|\.safetensors/g,'')} ${S.steps}단계 CFG ${S.cfg})</option><option value="1" ${FREE.alt?'selected':''}>보조 (${(S.altModel||'').replace(/anima-|\.safetensors/g,'')} ${S.altSteps}단계 CFG ${S.altCfg})</option></select>
+      <button id="fGo" class="pri">뽑기</button><span style="color:var(--dim);font-size:12px">결과: 자료 폴더\\_free</span></div>
+    <div id="fGal" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"></div></div>`;
+  $('#fSize').value=FREE.size;
+  $('#fGo').onclick=async()=>{Object.assign(FREE,{prompt:$('#fPrompt').value,negative:$('#fNeg').value,ref:$('#fRef').value,count:+$('#fCount').value,size:$('#fSize').value,nsfw:$('#fNsfw').checked,seed:$('#fSeed').value,lora:$('#fLora').value,loraW:$('#fLoraW').value,alt:!!$('#fAlt').value});
+    const [w,h]=FREE.size.split('x').map(Number); const body={prompt:FREE.prompt,negative:FREE.negative,ref:FREE.ref,count:FREE.count,size:[w,h],nsfw:FREE.nsfw,seed:FREE.seed?+FREE.seed:0,alt:FREE.alt};
+    if(FREE.lora){body.lora=FREE.lora; if(FREE.loraW!=='')body.loraW=+FREE.loraW}
+    const r=await api(`/api/free/queue?p=${pid}`,body);
+    toast(r.error||`줄에 ${r.added}장 넣었어요`)};
+  freeGal();
+}
+async function freeGal(){
+  if(view!=='free')return; const list=await api('/api/free'); const g=$('#fGal'); if(!g)return;
+  g.innerHTML=list.map(x=>`<div class="cand" style="min-width:220px;max-width:260px" data-f="${x.file}"><img src="/freeimg?f=${encodeURIComponent(x.file)}&t=1&_=${x.t}" loading="lazy" title="${(x.prompt||'').replace(/"/g,'&quot;')}"><div class="ops"><button class="bUse" title="이 태그를 위 칸에 다시 넣기">태그 가져오기</button><button class="bTrash">지우기</button><span>${x.size?x.size.join('×'):''}${x.refWho?' · 참고 '+x.refWho:''}${x.lora?' · '+x.lora.replace(/\.safetensors$/,'')+(x.loraW!=null?' '+x.loraW:''):''}${x.alt?' · 보조':''} · ${x.sec||''}초</span></div></div>`).join('')||'<p style="color:var(--dim)">아직 없어요. 태그를 적고 「뽑기」를 눌러 주세요.</p>';
+  g.querySelectorAll('.cand').forEach(el=>{const x=list.find(y=>y.file===el.dataset.f);
+    el.querySelector('img').onclick=()=>{$('#bigImg').src=`/freeimg?f=${encodeURIComponent(x.file)}`;$('#big').classList.add('on')};
+    el.querySelector('.bUse').onclick=()=>{$('#fPrompt').value=x.prompt||'';$('#fSeed').value=x.seed||''};
+    el.querySelector('.bTrash').onclick=async()=>{await api('/api/free/trash',{f:x.file});freeGal()};});
+}
+$('#bFree').onclick=()=>{view=view==='free'?'person':'free';$('#bFree').classList.toggle('on',view==='free');side();body()};
+function body(){ if(view==='board') return board(); if(view==='free') return freeView(); $('#bBoard').classList.remove('on'); $('#bFree').classList.remove('on');
+  const p=P.people.find(x=>x.code===who), r=status[who]||{}; const groups={}; const kk=counts(who);
+  P.scenes.forEach(s=>{ if(!(String(s.code) in r)) return; (groups[groupOf(s)]=groups[groupOf(s)]||[]).push(s)});
+  let h=`<div class="sec" style="font-size:15px;letter-spacing:0;color:var(--ink)">${p.name} <span style="color:var(--dim)">${p.team} · ${p.sex==='f'?'여':'남'}${p.lora?' · LoRA '+p.lora.replace('.safetensors',''):''}</span><button id="bEdit">외모 · 옷 · LoRA</button><button id="bNoPick">고른 것 없는 번호 뽑기</button><button id="bAuto1" title="고른 것이 없고 후보가 딱 한 장인 번호를 전부 그 한 장으로 골라요">하나뿐인 후보 모두 고르기</button><button id="bAutoL" title="고른 것이 없는 번호를 전부 가장 최근 후보로 골라요">최신 후보로 모두 고르기</button>
+    <span style="margin-left:auto"></span><button id="bCheck" title="이 인물의 대표 후보(고른 것, 없으면 최신)를 태그 분류기로 훑어 눈 색·머리·눈 감음·사람 수가 어긋난 번호를 「의심」으로 표시해요 (CPU, 장당 2초)">1차 점검${kk.chk?` (${kk.chk}/${kk.have})`:''}</button><button id="bChkFlag" title="의심이 붙은 번호를 전부 「다시」로 표시해요" ${kk.sus?'':'disabled'}>의심 전부 표시${kk.sus?` (${kk.sus})`:''}</button><button id="bFlagQ" class="${kk.flag?'pri':''}" title="「다시」 표시한 번호를 전부 줄에 넣어요. 새 후보가 들어오면 표시가 풀려요" ${kk.flag?'':'disabled'}>표시한 번호 다시 뽑기${kk.flag?` (${kk.flag})`:''}</button></div>`;
+  for(const [g,list] of Object.entries(groups)){
+    h+=`<div class="sec">${g} <button data-g="${g}" class="bGroup">이 묶음 빈 번호 뽑기</button></div><div class="grid">`+list.map(s=>{const x=r[String(s.code)];
+      const st=x.pick?(x.adult?(x.cen==='ok'?'<span class="st p">검열 확인</span>':x.cen==='auto'?'<span class="st a">검열 확인 필요</span>':x.cen==='stale'?'<span class="st s">다시 검열</span>':'<span class="st a">검열 전</span>'):'<span class="st p">고름</span>'):x.n>1?`<span class="st m">${x.n}장</span>`:'';
+      return `<div class="cell ${x.skip?'skip':''} ${x.flag?'flag':''}" data-n="${s.code}">${x.n?`<img class="th" data-n="${s.code}" alt="">`:`<div class="no">${s.code}</div>`}<div class="cap"><b>${s.code}</b><span>${s.name}</span></div>${st}${st2(x)}</div>`}).join('')+`</div>`;
+  }
+  $('#body').innerHTML=h;
+  $('#body').querySelectorAll('.cell').forEach(el=>{el.onclick=()=>cands(+el.dataset.n)});
+  $('#body').querySelectorAll('.bGroup').forEach(b=>b.onclick=e=>{e.stopPropagation();const codes=groups[b.dataset.g].map(s=>s.code);queue({who:[who],codes,onlyEmpty:true})});
+  $('#bEdit').onclick=()=>person(p); $('#bNoPick').onclick=()=>queue({who:[who],noPick:true});
+  $('#bAuto1').onclick=()=>autoPick([who],'single'); $('#bAutoL').onclick=()=>autoPick([who],'latest');
+  $('#bCheck').onclick=()=>runCheck([who]); $('#bChkFlag').onclick=()=>flagSus([who]); $('#bFlagQ').onclick=()=>flagQueue([who]);
+  thumbs();
+}
+/* 「다시」 표시 · 1차 점검 */
+async function runCheck(whoList){
+  const scope=whoList?`${whoList.length===1?name(whoList[0]):whoList.length+'명'}`:'전체 인물';
+  const redo=confirm(`${scope}의 대표 후보를 1차 점검해요 (CPU, 장당 2초쯤).\n\n「확인」= 아직 안 본 번호만 · 「취소」= 그만두기`);
+  if(!redo)return;
+  const r=await api(`/api/check/run?p=${pid}`,{who:whoList});
+  toast(r.error||'1차 점검을 시작했어요 (위쪽 진행 표시)');
+}
+async function flagSus(whoList){
+  const r=await api(`/api/check/flag?p=${pid}`,{who:whoList}); toast(r.flagged?`${r.flagged}개를 「다시」로 표시했어요`:'새로 표시할 의심 번호가 없어요'); refresh();
+}
+async function flagQueue(whoList){
+  const k=+$('#nCount').value||1;
+  const r=await api(`/api/flag/queue?p=${pid}`,{who:whoList,count:k}); toast(r.pairs?`표시한 ${r.pairs}개 번호를 ${k}장씩 줄에 넣었어요`:'표시한 번호가 없어요');
+}
+async function autoPick(whoList,mode){
+  const d=await api(`/api/pick/auto?p=${pid}`,{who:whoList,mode,dry:true});
+  const what=mode==='single'?'후보가 하나뿐인 번호':'고른 것 없는 번호';
+  if(!d.picked){toast(`${what}가 없어요`);return}
+  const scope=whoList?`${whoList.length}명`:'전체 인물';
+  if(!confirm(`${scope}의 ${what} ${d.picked}개를 ${mode==='single'?'그 한 장':'가장 최근 후보'}으로 골라요.${d.skipped?` (후보가 여러 장인 ${d.skipped}개는 건너뜀)`:''}\n고른 뒤에도 후보 창의 「고른 것 풀기」로 되돌릴 수 있어요.`))return;
+  const r=await api(`/api/pick/auto?p=${pid}`,{who:whoList,mode});
+  toast(`${r.picked}개 골랐어요`);refresh();
+}
+async function thumbs(){
+  const r=status[who]||{};
+  for(const img of $('#body').querySelectorAll('img.th')){const x=r[img.dataset.n];let f=x.pick;if(!f){const c=await api(`/api/candidates?p=${pid}&c=${who}&n=${img.dataset.n}`);f=c.files.length?c.files[c.files.length-1].file:''}if(f)img.src=`/thumb?p=${pid}&c=${who}&n=${img.dataset.n}&f=${encodeURIComponent(f)}`}
+}
+/* 진행판 */
+function board(){ $('#bBoard').classList.add('on');
+  const scenes=P.scenes; let tot={all:0,have:0,pick:0,ok:0,flag:0,sus:0,chk:0}; P.people.forEach(p=>{const k=counts(p.code);for(const z in tot)tot[z]+=k[z]});
+  let h=`<div class="legend"><span><i style="background:#22242e"></i>없음</span><span><i style="background:#5a4a1f"></i>후보만</span><span><i style="background:#2e6b3a"></i>고름(완료)</span><span><i style="background:#8a5a18"></i>검열 확인 필요</span><span><i style="background:#7a2a2a"></i>다시 검열</span><span><i style="box-shadow:inset 0 0 0 2px #6fa8dc"></i>내보냄</span><span><i style="box-shadow:inset 0 0 0 2px var(--bad)"></i>다시</span><span><i style="box-shadow:inset 0 0 0 2px var(--warn)"></i>의심</span><span style="margin-left:auto">전체 ${tot.all} · 후보 ${tot.have} · 고름 ${tot.pick} · 완료 ${tot.ok} · 점검 ${tot.chk} · 의심 ${tot.sus} · 다시 ${tot.flag}</span><button id="bAutoAll" title="모든 인물에서, 고른 것이 없고 후보가 딱 한 장인 번호를 전부 고르기">전체 하나뿐인 후보 고르기</button><button id="bCheckAll" title="모든 인물의 대표 후보를 1차 점검 (CPU, 3,400장이면 2시간쯤)">전체 1차 점검</button><button id="bChkFlagAll" ${tot.sus?'':'disabled'}>의심 전부 표시${tot.sus?` (${tot.sus})`:''}</button><button id="bFlagQAll" class="${tot.flag?'pri':''}" ${tot.flag?'':'disabled'}>표시 전부 다시 뽑기${tot.flag?` (${tot.flag})`:''}</button></div>`;
+  h+='<table class="board"><tr><th class="rh">인물 \\ 번호</th>'+scenes.map(s=>`<th data-n="${s.code}" title="${s.name} · 누르면 모든 인물의 빈 ${s.code} 뽑기">${s.code}</th>`).join('')+'</tr>';
+  for(const p of P.people){const r=status[p.code]||{};const k=counts(p.code);
+    h+=`<tr><th class="rh" data-c="${p.code}" title="고름 ${k.pick}/${k.all}">${p.name} <span style="color:var(--dim)">${k.pick}/${k.all}</span></th>`+scenes.map(s=>{const x=r[String(s.code)];const c=cls(x);return `<td class="${c}${x&&x.exp?' e':''}${x&&x.flag?' f':x&&x.chk&&x.chk.length?' k':''}" data-c="${p.code}" data-n="${s.code}" title="${p.name} ${s.code} ${s.name}${x?` · 후보 ${x.n}${x.pick?' · 고름':''}${x.cen?' · 검열 '+x.cen:''}${x.flag?' · 다시: '+x.flag.replace(/"/g,'&quot;'):''}${x.chk&&x.chk.length?' · 의심: '+x.chk.join(' · ').replace(/"/g,'&quot;'):''}`:''}"></td>`}).join('')+'</tr>'}
+  $('#body').innerHTML=h+'</table>';
+  $('#bAutoAll').onclick=()=>autoPick(null,'single');
+  $('#bCheckAll').onclick=()=>runCheck(null); $('#bChkFlagAll').onclick=()=>flagSus(null); $('#bFlagQAll').onclick=()=>flagQueue(null);
+  $('#body').querySelectorAll('td:not(.x)').forEach(td=>td.onclick=()=>{who=td.dataset.c;cands(+td.dataset.n)});
+  $('#body').querySelectorAll('th[data-n]').forEach(th=>th.onclick=()=>{if(confirm(`모든 인물의 빈 ${th.dataset.n}번을 줄에 넣을까요?`))queue({who:P.people.map(p=>p.code),codes:[+th.dataset.n],onlyEmpty:true})});
+  $('#body').querySelectorAll('th[data-c]').forEach(th=>th.onclick=()=>{who=th.dataset.c;view='person';side();body()});
+}
+$('#bBoard').onclick=()=>{view=view==='board'?'person':'board';side();body()};
+/* 후보 */
+async function cands(n){
+  open=n; const s=P.scenes.find(x=>x.code===n), c=await api(`/api/candidates?p=${pid}&c=${who}&n=${n}`);
+  $('#candTitle').innerHTML=`${name(who)} · ${n} ${s.name}<small>${c.files.length}장${c.adult?' · 성인(검열 '+(c.cen||'전')+')':''}</small>`;
+  $('#bCensor').disabled=!(c.adult&&c.pick);
+  $('#prompt').textContent='긍정: '+c.prompt[0]+'\n\n부정: '+c.prompt[1]; $('#dPrompt').hidden=true;
+  const x=(status[who]||{})[String(n)]||{};
+  $('#bFlag').textContent=x.flag?'다시 표시 풀기':'다시 표시'; $('#bFlag').classList.toggle('on',!!x.flag);
+  $('#candChk').textContent=x.flag?`다시 뽑을 것: ${x.flag}`:x.chk&&x.chk.length?`1차 점검 의심: ${x.chk.join(' · ')}`:x.chk?'1차 점검 통과':'';
+  const kind=f=>f.file.endsWith('f.png')?' · 얼굴 다듬음':f.file.endsWith('v.png')?' · 변주':'';
+  $('#cands').innerHTML=c.files.map(f=>`<div class="cand ${f.file===c.pick?'pick':''}" data-f="${f.file}" data-seed="${f.seed||''}"><img src="/img?p=${pid}&c=${who}&n=${n}&f=${encodeURIComponent(f.file)}" loading="lazy"><div class="ops"><button class="bPick">${f.file===c.pick?'고른 그림':'고르기'}</button><button class="bVary" title="이 그림에서 조금씩 바꿔 더 뽑기">비슷하게</button><button class="bFace" title="얼굴만 다시 그려 붙이기">얼굴 다듬기</button><button class="bRef" title="이 그림을 이 인물의 참고 그림으로">참고로</button><button class="bTrash">지우기</button><span>${f.sec||''}초${kind(f)}${f.ref?' · 참고 '+f.refW:''} · ${f.lora?f.lora.filter(Boolean).map(x=>x.replace('.safetensors','')).join(' + ')||'LoRA 없음':''}</span></div></div>`).join('')||'<p style="color:var(--dim)">아직 그림이 없어요. 「한 장 더 뽑기」를 눌러 주세요.</p>';
+  $('#cands').querySelectorAll('.cand').forEach(el=>{
+    el.querySelector('img').onclick=()=>{$('#bigImg').src=el.querySelector('img').src;$('#big').classList.add('on')};
+    el.querySelector('.bPick').onclick=async()=>{await api(`/api/pick?p=${pid}`,{c:who,n,file:el.dataset.f});toast('골랐어요');refresh();cands(n)};
+    el.querySelector('.bVary').onclick=()=>queue({pairs:[[who,n]],extra:{vary:el.dataset.f,denoise:+(P.settings.varyDenoise||0.55),...($('#cAlt').checked?{alt:true}:{})}});
+    el.querySelector('.bFace').onclick=()=>queue({pairs:[[who,n]],count:1,extra:{face:el.dataset.f,denoise:+(P.settings.faceDenoise||0.45)}});
+    el.querySelector('.bTrash').onclick=async()=>{if(!confirm('이 그림을 휴지통 폴더로 옮길까요?'))return;await api(`/api/trash?p=${pid}`,{c:who,n,file:el.dataset.f});refresh();cands(n)};
+    el.querySelector('.bRef').onclick=async()=>{if(!confirm(`이 그림을 ${name(who)}의 참고 그림으로 쓸까요? 다음 장부터 얼굴·옷을 여기서 읽어요.`))return;const r=await api(`/api/ref/set?p=${pid}`,{c:who,cand:[n,el.dataset.f]});if(r.error)return toast(r.error);P.refs[who]=r;toast('참고 그림으로 넣었어요');side()};
+  });
+  $('#mCand').classList.add('on');
+}
+const altX=()=>$('#cAlt').checked?{extra:{alt:true}}:{};
+$('#bMore').onclick=()=>queue({pairs:[[who,open]],...altX()}); $('#bMore3').onclick=()=>queue({pairs:[[who,open]],count:3,...altX()});
+$('#bUnpick').onclick=async()=>{await api(`/api/pick?p=${pid}`,{c:who,n:open,file:''});refresh();cands(open)};
+$('#bFlag').onclick=async()=>{const on=!(((status[who]||{})[String(open)]||{}).flag);await api(`/api/flag?p=${pid}`,{c:who,n:open,on});toast(on?'「다시」로 표시했어요':'표시를 풀었어요');await refresh();cands(open)};
+$('#bPrompt').onclick=()=>{$('#dPrompt').hidden=false;$('#dPrompt').open=true};
+$('#bCensor').onclick=()=>censor(who,open);
+async function queue(b){ b.count=b.count||+$('#nCount').value||1; const r=await api(`/api/queue?p=${pid}`,b); toast(r.added?`줄에 ${r.added}장 넣었어요`:'이미 줄에 있거나 뽑을 것이 없어요'); }
+$('#bAll').onclick=()=>{if(confirm('모든 인물의 빈 번호를 줄에 넣을까요? 몇 시간 걸릴 수 있어요.'))queue({who:P.people.map(p=>p.code),onlyEmpty:true})};
+$('#bPerson').onclick=()=>queue({who:[who],onlyEmpty:true});
+$('#bClear').onclick=async()=>{await api(`/api/queue/clear?p=${pid}`,{});toast('줄을 비웠어요')};
+let paused=false; $('#bPause').onclick=async()=>{paused=!paused;await api(`/api/queue/pause?p=${pid}`,{paused});$('#bPause').textContent=paused?'다시 시작':'잠깐 멈춤'};
+$('#bCensorAll').onclick=async()=>{if(!confirm('고른 성인 그림 중 아직 검열 안 된 것을 모두 자동 검열할까요?'))return;const r=await api(`/api/censor/all?p=${pid}`,{onlyMissing:true});toast(r.error||'검열을 시작했어요')};
+$('#bExport').onclick=async()=>{const r=await api(`/api/export?p=${pid}`,{onlyNew:true});if(r.error)return toast(r.error);alert(`내보냄 ${r.done}장 (전체 ${r.total}장)\n건너뜀 ${r.skipped.length}장${r.skipped.length?'\n'+r.skipped.slice(0,20).map(x=>`${name(x.c)} ${x.n}: ${x.why}`).join('\n')+(r.skipped.length>20?'\n…':''):''}\n\n폴더: ${r.dir}`);refresh()};
+$('#bSet').onclick=()=>{const s=P.settings,cz=s.censor||{};$('#sLora').value=s.lora||'';$('#sLoraW').value=s.loraW;
+  for(const id of ['sModel','sAltModel']) $('#'+id).innerHTML=(P.models||[]).map(m=>`<option>${m}</option>`).join('');
+  $('#sModel').value=s.model||'';$('#sAltModel').value=s.altModel||'';$('#sAltSteps').value=s.altSteps??30;$('#sAltCfg').value=s.altCfg??4.5;$('#sAltFor').value=s.altFor||'';
+  $('#sSteps').value=s.steps;$('#sCfg').value=s.cfg;$('#sSize').value=s.size;$('#sSampler').value=s.sampler;$('#sQuality').value=s.quality;$('#sTrigger').value=s.trigger;$('#sStyle').value=s.style;$('#sNeg').value=s.negative;$('#sDil').value=cz.dilate??14;$('#sRnd').value=cz.round??9;$('#sThr').value=(cz.thr||{}).pussy??0.2;$('#sVary').value=s.varyDenoise||0.55;$('#sFace').value=s.faceDenoise||0.45;$('#sBackup').value=s.backupDir||'';
+  $('#sRefAd').innerHTML=P.loras.filter(x=>/snapref|ref_adapter/i.test(x)).map(x=>`<option>${x}</option>`).join('')||`<option>${s.refAdapter||''}</option>`;$('#sRefAd').value=s.refAdapter||'';$('#sRefMode').value=s.refMode||'char';$('#sRefW').value=s.refW??0.7;$('#sRefDrop').value=s.refDrop??'sparkling eyes';$('#mSet').classList.add('on')};
+$('#bSaveSet').onclick=async()=>{const t=+$('#sThr').value;P.settings=await api(`/api/settings?p=${pid}`,{lora:$('#sLora').value,loraW:+$('#sLoraW').value,model:$('#sModel').value,altModel:$('#sAltModel').value,altSteps:+$('#sAltSteps').value,altCfg:+$('#sAltCfg').value,altFor:$('#sAltFor').value,steps:+$('#sSteps').value,cfg:+$('#sCfg').value,size:+$('#sSize').value,sampler:$('#sSampler').value,quality:$('#sQuality').value,trigger:$('#sTrigger').value,style:$('#sStyle').value,negative:$('#sNeg').value,varyDenoise:+$('#sVary').value,faceDenoise:+$('#sFace').value,backupDir:$('#sBackup').value,refAdapter:$('#sRefAd').value,refMode:$('#sRefMode').value,refW:+$('#sRefW').value,refDrop:$('#sRefDrop').value,censor:{dilate:+$('#sDil').value,round:+$('#sRnd').value,thr:{anus:t,penis:t,pussy:t,testicles:t+0.05,'cross-section':t+0.1,'x-ray':t+0.1}}});toast('저장했어요')};
+$('#bBackup').onclick=async()=>{toast('백업 중…');const r=await api(`/api/backup?p=${pid}`,{});toast(`백업 끝 · 새로 복사 ${r.copied}개`);$('#backupInfo').textContent=`마지막 백업 ${r.time} · ${r.dir}`};
+$('#bComfy').onclick=async()=>{toast('Comfy를 켜는 중…');const r=await api(`/api/comfy/start?p=${pid}`,{});toast(r.msg)};
+$('#bRescan').onclick=async()=>{await api(`/api/rescan?p=${pid}`,{});toast('다시 읽었어요');refresh()};
+async function refBox(p){
+  const r=await api(`/api/ref?p=${pid}&c=${p.code}`); P.refs[p.code]=r;
+  $('#pRefImg').src=r.has?`/refimg?p=${pid}&c=${p.code}&t=1&_=${r.t}`:''; $('#pRefImg').onclick=()=>{if(!r.has)return;$('#bigImg').src=`/refimg?p=${pid}&c=${p.code}&_=${r.t}`;$('#big').classList.add('on')};
+  $('#pRefInfo').textContent=r.has?`참고 ${r.src==='upload'?'올린 파일':'Comfy 그림'}`:'참고 없음';
+  $('#pRefOn').checked=r.on!==false; $('#pRefW').value=r.w; $('#pRefCap').textContent=r.caption;
+  $('#pRefCands').innerHTML=r.cands.map(f=>`<div style="text-align:center"><img src="/refimg?p=${pid}&c=${p.code}&f=cands/${encodeURIComponent(f)}&t=1" style="width:90px;height:135px;object-fit:cover;border-radius:6px;cursor:zoom-in" data-f="${f}"><div><button data-use="${f}" style="font-size:11px">이걸로</button><button data-face="${f}" style="font-size:11px" title="얼굴만 크게 다시 그려 붙이기 (눈 색이 갈라질 때)">얼굴</button><button data-del="${f}" style="font-size:11px">지움</button></div></div>`).join('');
+  $('#pRefCands').querySelectorAll('[data-face]').forEach(b=>b.onclick=async()=>{const r=await api(`/api/ref/face?p=${pid}`,{c:p.code,f:b.dataset.face,denoise:+(P.settings.faceDenoise||0.45)});toast(r.error||r.msg);if(r.error)return;
+    b.textContent='그리는 중…';b.disabled=true;
+    // 여러 명을 연달아 누르면 Comfy 줄에서 차례를 기다리므로(한 장 50초쯤) f 그림이 생길 때까지 10초마다 다시 본다 (최대 10분)
+    const want=b.dataset.face.replace(/\.png$/,'f.png'); let tries=0;
+    const tick=async()=>{const q=await api(`/api/ref?p=${pid}&c=${p.code}`);if((q.cands||[]).includes(want)||++tries>60){if($('#mPerson').classList.contains('on')&&$('#mPerson').dataset.code===p.code)refBox(p);return}setTimeout(tick,10000)};
+    setTimeout(tick,10000)});
+  $('#pRefCands').querySelectorAll('img').forEach(im=>im.onclick=()=>{$('#bigImg').src=`/refimg?p=${pid}&c=${p.code}&f=cands/${encodeURIComponent(im.dataset.f)}`;$('#big').classList.add('on')});
+  $('#pRefCands').querySelectorAll('[data-use]').forEach(b=>b.onclick=async()=>{await api(`/api/ref/set?p=${pid}`,{c:p.code,refcand:b.dataset.use});toast('참고 그림으로 넣었어요');refBox(p);side()});
+  $('#pRefCands').querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{await api(`/api/ref/trash?p=${pid}`,{c:p.code,f:b.dataset.del});refBox(p)});
+}
+function person(p){$('#personTitle').textContent=p.name+' · 참고 그림 · 외모 · 옷';$('#pLooks').value=p.looks;$('#pOutfit').value=p.outfit;$('#pNeg').value=p.negative;$('#pLora').value=p.lora||'';$('#pLoraW').value=p.loraW||0.8;$('#pTrig').value=p.ltrig||'';
+  const k=counts(p.code), r=status[p.code]||{}; let dressed=0; for(const n in r){const s=P.scenes.find(x=>x.code===+n); if(r[n].pick&&s&&!s.nude)dressed++}
+  $('#pTrainInfo').textContent=`고른 옷 입은 그림 ${dressed}장 (10장 이상 권장)`; $('#mPerson').dataset.code=p.code; $('#mPerson').classList.add('on'); refBox(p);
+  $('#bRefMake').onclick=async()=>{const r=await api(`/api/ref/make?p=${pid}`,{c:p.code,count:3});toast(`전신 참고 ${r.added}장을 줄에 넣었어요. 나오면 이 창에 떠요`)};
+  $('#pRefFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=async()=>{const r=await api(`/api/ref/set?p=${pid}`,{c:p.code,data:rd.result});if(r.error)return toast(r.error);toast('올린 그림을 참고로 넣었어요');refBox(p);side()};rd.readAsDataURL(f);e.target.value=''};
+  $('#bSavePerson').onclick=async()=>{Object.assign(p,await api(`/api/person?p=${pid}`,{code:p.code,looks:$('#pLooks').value,outfit:$('#pOutfit').value,negative:$('#pNeg').value,lora:$('#pLora').value,loraW:+$('#pLoraW').value,ltrig:$('#pTrig').value,refOn:$('#pRefOn').checked,refW:+$('#pRefW').value}));toast('저장했어요. 다음 장부터 적용돼요');close_('mPerson');body()};
+  $('#bTrain').onclick=async()=>{if(!confirm(`${p.name}의 인물 LoRA를 학습할까요? 그동안 그림 뽑기는 멈춰요 (20~40분).`))return;const r=await api(`/api/train?p=${pid}`,{code:p.code,steps:+$('#pSteps').value,source:$('#pSrc').value});toast(r.error||'학습을 시작했어요');close_('mPerson')}}
+$('#proj').onchange=e=>{pid=e.target.value;who=null;load()};
+$('#bNew').onclick=async()=>{$('#nFrom').innerHTML=(await api('/api/projects')).map(x=>`<option value="${x.id}" ${x.id===pid?'selected':''}>${x.name}</option>`).join('');$('#mNew').classList.add('on')};
+$('#bNewGo').onclick=async()=>{const r=await api('/api/project/new',{id:$('#nId').value.trim(),name:$('#nName').value.trim(),people:$('#nPeople').value,scenesFrom:$('#nFrom').value});if(r.error)return alert(r.error);toast(`「${$('#nName').value||r.id}」 만들었어요 · 인물 ${r.people}명 · 장면 ${r.scenes}개`);close_('mNew');pid=r.id;who=null;load()};
+/* 검열 화면 */
+const CZ={c:null,n:null,img:null,mask:null,mode:'view',add:null,erase:null,drawing:false,meta:null,list:[]};
+async function censor(c,n){
+  CZ.c=c;CZ.n=n;CZ.mode='view';setTool('tView');
+  CZ.list=[];for(const p of P.people){const r=status[p.code]||{};for(const k in r){if(r[k].adult&&r[k].pick)CZ.list.push([p.code,+k])}}
+  let st=await api(`/api/censor?p=${pid}&c=${c}&n=${n}`);
+  if(!st.meta||st.meta.dets==null||st.state==='stale'){toast('부위를 찾는 중…');st=await api(`/api/censor/run?p=${pid}`,{c,n,redo:st.state==='stale'});if(st.error)return toast(st.error)}
+  CZ.meta=st.meta; $('#czDil').value=st.meta.dilate; $('#czRnd').value=st.meta.round;
+  CZ.img=await loadImg(`/pimg?p=${pid}&c=${c}&n=${n}&t=${Date.now()}`);
+  const cv=$('#czC'); cv.width=CZ.img.naturalWidth; cv.height=CZ.img.naturalHeight;
+  CZ.add=document.createElement('canvas');CZ.add.width=cv.width;CZ.add.height=cv.height; CZ.erase=document.createElement('canvas');CZ.erase.width=cv.width;CZ.erase.height=cv.height;
+  await czMask(); czDets(); $('#czTitle').innerHTML=`${name(c)} · ${n} ${P.scenes.find(x=>x.code===n).name} <small>검열 ${st.state==='ok'?'확인됨':st.state==='auto'?'자동 (확인 필요)':st.state}</small>`;
+  $('#mCz').classList.add('on');
+}
+const loadImg=src=>new Promise((ok,bad)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=bad;i.src=src});
+async function czMask(){ CZ.mask=await loadImg(`/cmask?p=${pid}&c=${CZ.c}&n=${CZ.n}&t=${Date.now()}`).catch(()=>null); draw(); }
+function draw(){ const cv=$('#czC'),x=cv.getContext('2d'); x.clearRect(0,0,cv.width,cv.height); x.drawImage(CZ.img,0,0);
+  if($('#czShow').checked&&CZ.mask){ const t=document.createElement('canvas');t.width=cv.width;t.height=cv.height;const tx=t.getContext('2d');tx.drawImage(CZ.mask,0,0);tx.globalCompositeOperation='source-in';tx.fillStyle='rgba(255,60,60,.55)';tx.fillRect(0,0,t.width,t.height);x.drawImage(t,0,0) }
+  for(const [cnv,col] of [[CZ.add,'rgba(80,160,255,.5)'],[CZ.erase,'rgba(80,255,120,.5)']]){const t=document.createElement('canvas');t.width=cv.width;t.height=cv.height;const tx=t.getContext('2d');tx.drawImage(cnv,0,0);tx.globalCompositeOperation='source-in';tx.fillStyle=col;tx.fillRect(0,0,t.width,t.height);x.drawImage(t,0,0)}
+  if(CZ.meta){ x.lineWidth=2; for(const d of CZ.meta.dets){ x.strokeStyle=d.on?'#ffd266':'#666'; x.setLineDash(d.on?[]:[6,6]); x.beginPath(); d.poly.forEach(([px,py],i)=>i?x.lineTo(px,py):x.moveTo(px,py)); x.closePath(); x.stroke(); x.setLineDash([]) } }
+  $('#czInfo').textContent=CZ.meta?`찾은 조각 ${CZ.meta.dets.length} · 가린 넓이 ${((CZ.meta.covered||0)/(cv.width*cv.height)*100).toFixed(1)}% · ${CZ.meta.time||''}`:'';
+}
+function czDets(){ $('#czDets').innerHTML=CZ.meta.dets.map(d=>`<label><input type="checkbox" data-id="${d.id}" ${d.on?'checked':''}> <span class="m${d.model}">${d.cls}</span> <span style="color:var(--dim)">${Math.round(d.conf*100)}% · ${d.model?'v5':'xl'}</span></label>`).join('')||'<span style="color:var(--dim)">찾은 부위가 없어요. 필요하면 붓으로 가려 주세요.</span>';
+  $('#czDets').querySelectorAll('input').forEach(i=>i.onchange=()=>czUpdate({on:{[i.dataset.id]:i.checked}})) }
+async function czUpdate(b){ const st=await api(`/api/censor/update?p=${pid}`,{c:CZ.c,n:CZ.n,...b}); if(st.error)return toast(st.error); CZ.meta=st.meta; await czMask(); czDets(); refresh(); }
+$('#czApply').onclick=()=>czUpdate({dilate:+$('#czDil').value,round:+$('#czRnd').value});
+$('#czRedo').onclick=async()=>{toast('다시 찾는 중…');const st=await api(`/api/censor/run?p=${pid}`,{c:CZ.c,n:CZ.n,redo:true});CZ.meta=st.meta;clearCv(CZ.add);clearCv(CZ.erase);await czMask();czDets()};
+$('#czClear').onclick=async()=>{clearCv(CZ.add);clearCv(CZ.erase);await czUpdate({clear:true})};
+$('#czShow').onchange=draw;
+$('#czOk').onclick=async()=>{await czUpdate({checked:true});toast('확인 완료');const i=CZ.list.findIndex(([c,n])=>c===CZ.c&&n===CZ.n);const nx=CZ.list.slice(i+1).find(([c,n])=>(status[c]||{})[n]?.cen!=='ok');if(nx)censor(...nx);else{close_('mCz');toast('확인할 검열이 더 없어요')}};
+$('#czPrev').onclick=()=>{const i=CZ.list.findIndex(([c,n])=>c===CZ.c&&n===CZ.n);if(i>0)censor(...CZ.list[i-1])};
+$('#czNext').onclick=()=>{const i=CZ.list.findIndex(([c,n])=>c===CZ.c&&n===CZ.n);if(i<CZ.list.length-1)censor(...CZ.list[i+1])};
+function clearCv(cv){cv.getContext('2d').clearRect(0,0,cv.width,cv.height)}
+function setTool(id){for(const t of ['tView','tAdd','tErase'])$('#'+t).classList.toggle('on',t===id);CZ.mode=id==='tAdd'?'add':id==='tErase'?'erase':'view';$('#czC').style.cursor=CZ.mode==='view'?'default':'crosshair'}
+['tView','tAdd','tErase'].forEach(t=>$('#'+t).onclick=()=>setTool(t));
+(()=>{const cv=$('#czC'); const pos=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+  const dot=(x,y)=>{const target=CZ.mode==='add'?CZ.add:CZ.erase, other=CZ.mode==='add'?CZ.erase:CZ.add, R=+$('#tSize').value*cv.width/1024;
+    const g=target.getContext('2d');g.fillStyle='#fff';g.beginPath();g.arc(x,y,R,0,7);g.fill();
+    const o=other.getContext('2d');o.save();o.globalCompositeOperation='destination-out';o.beginPath();o.arc(x,y,R,0,7);o.fill();o.restore(); draw()};
+  cv.onpointerdown=e=>{if(CZ.mode==='view')return;CZ.drawing=true;cv.setPointerCapture(e.pointerId);dot(...pos(e))};
+  cv.onpointermove=e=>{if(CZ.drawing)dot(...pos(e))};
+  cv.onpointerup=cv.onpointercancel=async e=>{if(!CZ.drawing)return;CZ.drawing=false;await czUpdate({add:CZ.add.toDataURL('image/png'),erase:CZ.erase.toDataURL('image/png')})};
+  window.addEventListener('keydown',e=>{if(!$('#mCz').classList.contains('on'))return;if(e.key==='1')setTool('tView');if(e.key==='2')setTool('tAdd');if(e.key==='3')setTool('tErase');if(e.key==='Enter'&&!e.repeat)$('#czOk').click()});
+})();
+/* 새로고침 */
+let lastDone=-1,lastJob='';
+async function refresh(){
+  const r=await api('/api/status?p='+pid); status=r.status; const q=r.queue, j=r.job;
+  $('#comfy').textContent=q.comfy?'켜짐':'꺼짐'; $('#comfy').className=q.comfy?'on':'off'; $('#qn').textContent=q.waiting;
+  $('#cur').textContent=q.hold?'학습 중이라 멈춤':q.current?`${name(q.current.who)} ${q.current.code}${q.current.kind?' '+q.current.kind:''}`:'-'; $('#done').textContent=q.done;
+  if(r.backup) $('#backupInfo').textContent=`마지막 백업 ${r.backup.time} · 새로 복사 ${r.backup.copied}개`;
+  $('#job').textContent=j.running?`· ${j.name} ${j.total?j.done+'/'+j.total:''} ${j.msg||''}`:(j.msg&&j.name?`· ${j.name}: ${j.msg}`:'');
+  $('#log').textContent=q.log.slice().reverse().map(l=>`${l.t} ${l.who} ${l.code} ${l.ok?l.sec+'초':'실패 '+l.msg}`).join('\n');
+  if(view==='free'&&window._fd!==q.done){window._fd=q.done;freeGal()}
+  if(q.err) $('#cur').textContent='오류: '+q.err;
+  const jk=j.running+j.msg+j.done;
+  if(q.done!==lastDone||jk!==lastJob){lastDone=q.done;lastJob=jk;if(jk!==lastJob||!j.running){}side();if(!$('#mCand').classList.contains('on')&&!$('#mCz').classList.contains('on'))body();else if(open!=null&&$('#mCand').classList.contains('on'))cands(open)}
+  if(j.msg&&j.msg.includes('완성')&&jk!==refresh._told){refresh._told=jk;P=await api('/api/project?p='+pid)}
+}
+load().then(()=>{refresh();setInterval(refresh,4000)});
+</script>
+</body>
+</html>

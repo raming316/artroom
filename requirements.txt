@@ -1,0 +1,7 @@
+# 그림공방 server (Python 3.11 / 3.12). torch is installed first by 설치.bat from the PyTorch CUDA index.
+# Scanned imports: PIL(pillow) · numpy · cv2(opencv-python) · onnxruntime(check.py) · ultralytics(censor.py · comfy.find_face) · torch(censor device check)
+pillow>=10.0
+numpy>=1.26
+opencv-python>=4.9
+onnxruntime>=1.17
+ultralytics>=8.3
